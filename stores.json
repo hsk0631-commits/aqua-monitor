@@ -1,0 +1,137 @@
+[
+  {
+    "name": "세진아쿠아리움",
+    "url": "https://www.seijin.co.kr/",
+    "engine": "godomall",
+    "enabled": true,
+    "parser": "godomall",
+    "note": "메인 페이지 상품 목록(item_cont)"
+  },
+  {
+    "name": "그린피쉬",
+    "url": "http://www.greenfish.co.kr/shop/shopbrand.html?xcode=023&mcode=001&type=Y",
+    "engine": "makeshop",
+    "enabled": true,
+    "parser": "makeshop_list",
+    "max_pages": 5,
+    "note": "신상품 목록, 페이지당 20개, 앞 5페이지 수집"
+  },
+  {
+    "name": "아쿠아펫",
+    "url": "http://aquapet.co.kr/",
+    "engine": "makeshop",
+    "enabled": true,
+    "parser": "makeshop_main",
+    "encoding": "euc-kr",
+    "note": "메인 페이지 상품(dl.item-list), EUC-KR"
+  },
+  {
+    "name": "에스아쿠아",
+    "url": "https://www.saqua.kr/",
+    "engine": "gnuboard5",
+    "enabled": true,
+    "parser": "gnuboard",
+    "note": "그누보드5 영카트 계열 메인 상품(div.item_box)"
+  },
+  {
+    "name": "우리동네 수족관",
+    "url": "https://woodongsu.com/ecommerce/product/list?orderBy=createDate,DESC",
+    "engine": "custom",
+    "enabled": true,
+    "parser": "woodongsu",
+    "note": "Nuxt SSR 자체 플랫폼, 최신 등록순 30개(서버 HTML에는 1페이지만 있음)"
+  },
+  {
+    "name": "고기야놀자",
+    "url": "https://fish.appsweb.kr/31",
+    "engine": "imweb",
+    "enabled": false
+  },
+  {
+    "name": "피알피쉬",
+    "url": "https://www.prfish.com/shop/goods/goods_grp_01.php?&",
+    "engine": "godomall",
+    "enabled": false
+  },
+  {
+    "name": "아쿠아빌리지",
+    "url": "https://aquavillage.co.kr/",
+    "engine": "cafe24",
+    "enabled": false
+  },
+  {
+    "name": "에이투비",
+    "url": "https://a2be.net/",
+    "engine": "cafe24",
+    "enabled": false
+  },
+  {
+    "name": "하나아쿠아",
+    "url": "https://hanaaqua.com/",
+    "engine": "cafe24",
+    "enabled": false
+  },
+  {
+    "name": "쇼구피",
+    "url": "https://showguppyworld.com/",
+    "engine": "cafe24",
+    "enabled": false
+  },
+  {
+    "name": "상아쿠아",
+    "url": "https://sangaqua.co.kr/",
+    "engine": "cafe24",
+    "enabled": false
+  },
+  {
+    "name": "피셔맨브라더스",
+    "url": "https://fishermanbt.com/",
+    "engine": "cafe24",
+    "enabled": false
+  },
+  {
+    "name": "쥬니멀",
+    "url": "https://zoonimal.co.kr/",
+    "engine": "cafe24",
+    "enabled": false,
+    "note": "검색으로 찾은 표기는 '주니멀' 공식몰. 같은 곳인지 확인 필요"
+  },
+  {
+    "name": "미미네아쿠아",
+    "url": "https://mimineaqua.co.kr/",
+    "engine": "cafe24",
+    "enabled": false
+  },
+  {
+    "name": "애니몰로",
+    "url": "https://animallo.kr/",
+    "engine": "cafe24",
+    "enabled": false
+  },
+  {
+    "name": "마리아쿠아",
+    "url": "https://mariaqua.kr/",
+    "engine": "cafe24",
+    "enabled": false
+  },
+  {
+    "name": "알파피쉬",
+    "url": "https://alphafish.co.kr/",
+    "engine": "cafe24",
+    "enabled": false
+  },
+  {
+    "name": "헬로아쿠아",
+    "url": "",
+    "engine": "unknown",
+    "enabled": false,
+    "note": "공식 홈페이지 URL을 확인하지 못함"
+  },
+  {
+    "name": "이슬아쿠아",
+    "url": "",
+    "engine": "unknown",
+    "enabled": false,
+    "note": "공식 홈페이지 URL을 확인하지 못함"
+  }
+]

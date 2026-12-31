@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>수족관 쇼핑몰 특가 모니터</title>
+<style>
+  :root {
+    --bg: #f4f7fa; --card: #ffffff; --text: #1d2733; --muted: #6b7785; --line: #e1e7ee;
+    --accent: #0b7fab; --accent-soft: #e3f3fa; --drop: #d23b3b; --new: #1f9d55; --warn: #c77700;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; font-size: 15px; }
+  header { background: linear-gradient(135deg, #075e80, #0b7fab); color: #fff; padding: 18px 16px; }
+  header h1 { margin: 0 0 6px; font-size: 21px; }
+  header .meta { font-size: 13px; opacity: .92; }
+  header .meta span { margin-right: 12px; display: inline-block; }
+  main { max-width: 1180px; margin: 0 auto; padding: 14px 12px 40px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 14px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .row + .row { margin-top: 10px; }
+  input[type=search], select { font: inherit; padding: 9px 10px; border: 1px solid #c9d3de; border-radius: 8px; background: #fff; color: var(--text); }
+  input[type=search] { flex: 1 1 220px; min-width: 0; }
+  select { flex: 0 1 auto; }
+  .chip { font: inherit; font-size: 14px; border: 1px solid #c9d3de; background: #fff; color: var(--text); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+  .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .chip.toggle.on { background: var(--drop); border-color: var(--drop); }
+  .chip.newbtn.on { background: var(--new); border-color: var(--new); }
+  label.check { font-size: 14px; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+  .summary { color: var(--muted); font-size: 13px; margin: 4px 2px 10px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+  .card .thumb { width: 100%; aspect-ratio: 1 / 1; background: #eef2f6; display: flex; align-items: center; justify-content: center; color: #aab4bf; font-size: 13px; overflow: hidden; }
+  .card .thumb img { width: 100%; height: 100%; object-fit: contain; }
+  .card .body { padding: 10px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .badges { display: flex; gap: 4px; flex-wrap: wrap; min-height: 0; }
+  .badge { font-size: 11px; font-weight: 700; border-radius: 4px; padding: 2px 6px; color: #fff; }
+  .badge.drop { background: var(--drop); }
+  .badge.new { background: var(--new); }
+  .badge.soldout { background: #8a95a1; }
+  .badge.sale { background: #7b4fd1; }
+  .store { font-size: 12px; color: var(--accent); font-weight: 600; }
+  .name { font-size: 14px; line-height: 1.35; word-break: break-all; }
+  .name a { color: var(--text); text-decoration: none; }
+  .name a:hover { text-decoration: underline; }
+  .price { margin-top: auto; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+  .price .now { font-size: 17px; font-weight: 800; }
+  .price .now.down { color: var(--drop); }
+  .price .prev { font-size: 13px; color: var(--muted); text-decoration: line-through; }
+  .price .pct { font-size: 13px; color: var(--drop); font-weight: 700; }
+  .sub { font-size: 12px; color: var(--muted); }
+  .empty { text-align: center; color: var(--muted); padding: 30px 10px; }
+  h2 { font-size: 18px; margin: 26px 2px 10px; }
+  .queue { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+  .qcard { background: var(--card); border: 1px solid var(--line); border-left: 5px solid #aab4bf; border-radius: 10px; padding: 10px 12px; }
+  .qcard.blocked, .qcard.error { border-left-color: var(--drop); }
+  .qcard.empty { border-left-color: var(--warn); text-align: left; padding: 10px 12px; color: var(--text); }
+  .qcard.disabled { border-left-color: #8a95a1; }
+  .qcard .qn { font-weight: 700; display: flex; justify-content: space-between; gap: 6px; }
+  .qcard .qs { font-size: 12px; font-weight: 700; padding: 1px 6px; border-radius: 4px; background: #eef2f6; color: #4a5561; white-space: nowrap; }
+  .qcard .qd { font-size: 12px; color: var(--muted); margin-top: 6px; word-break: break-all; }
+  .qcard a { font-size: 13px; color: var(--accent); }
+  .status-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .status-table th, .status-table td { border-bottom: 1px solid var(--line); padding: 6px; text-align: left; }
+  .err { background: #fdecec; color: #a12626; border: 1px solid #f3c2c2; padding: 10px; border-radius: 8px; margin-bottom: 12px; display: none; }
+  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 20px; }
+  @media (max-width: 520px) {
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .card .body { padding: 8px; }
+    .name { font-size: 13px; }
+    header h1 { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>🐠 수족관 쇼핑몰 특가 모니터</h1>
+  <div class="meta">
+    <span id="lastChecked">마지막 확인: 불러오는 중...</span>
+    <span id="counts"></span>
+  </div>
+</header>
+<main>
+  <div id="loadError" class="err"></div>
+
+  <section class="panel">
+    <div class="row">
+      <input type="search" id="search" placeholder="상품명 검색 (예: 구피, 모스)" autocomplete="off">
+      <select id="storeFilter"><option value="">전체 스토어</option></select>
+      <select id="sort">
+        <option value="recent">최근 확인순</option>
+        <option value="drop">인하율 높은순</option>
+        <option value="priceAsc">가격 낮은순</option>
+        <option value="priceDesc">가격 높은순</option>
+        <option value="new">신상품 먼저</option>
+        <option value="name">이름순</option>
+      </select>
+    </div>
+    <div class="row" id="interestChips"></div>
+    <div class="row">
+      <button class="chip toggle" id="dropOnly" type="button">📉 가격 인하 이력</button>
+      <button class="chip newbtn" id="newOnly" type="button">🆕 신상품만</button>
+      <button class="chip" id="saleOnly" type="button">🏷️ 할인 표시 상품</button>
+      <label class="check"><input type="checkbox" id="hideSoldout"> 품절 숨기기</label>
+      <label class="check"><input type="checkbox" id="hideMissing" checked> 목록에서 사라진 상품 숨기기</label>
+      <button class="chip" id="resetBtn" type="button">초기화</button>
+    </div>
+  </section>
+
+  <div class="summary" id="summary"></div>
+  <section class="grid" id="products"></section>
+
+  <h2>수집 상태</h2>
+  <section class="panel" style="overflow-x:auto">
+    <table class="status-table" id="statusTable"></table>
+  </section>
+
+  <h2>수동 확인 큐</h2>
+  <section class="queue" id="manualQueue"></section>
+</main>
+<footer>GitHub Actions가 매일 수집하고, 이 페이지는 NAS에서 JSON 파일만 읽어 표시합니다.</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var INTERESTS = [
+    { label: "구피", words: ["구피", "guppy"] },
+    { label: "몰리", words: ["몰리", "molly"] },
+    { label: "코리도라스", words: ["코리도라스", "코리 ", "코리도", "corydoras", "cory"] },
+    { label: "안시", words: ["안시", "안시스", "플레코", "비파", "pleco"] },
+    { label: "테트라", words: ["테트라", "tetra", "네온", "카디날"] },
+    { label: "새우", words: ["새우", "쉬림프", "shrimp", "생이"] },
+    { label: "수초", words: ["수초", "모스", "활착", "미경", "쿠바펄", "니그로워터론"] },
+    { label: "박테리아제", words: ["박테리아", "박테리아제", "박테제", "생박테리아", "박테리아 제", "수질정화제", "물잡이"] }
+  ];
+  var STATUS_LABEL = { ok: "정상", blocked: "차단", error: "오류", empty: "상품 없음", disabled: "비활성" };
+
+  var state = {
+    products: [], stores: [], status: {}, statusUpdated: "", pricesUpdated: "",
+    q: "", store: "", interest: "", dropOnly: false, newOnly: false, saleOnly: false,
+    hideSoldout: false, hideMissing: true, sort: "recent"
+  };
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function won(v) { return (v == null || isNaN(v)) ? "-" : Number(v).toLocaleString("ko-KR") + "원"; }
+  function fmtTime(iso) {
+    if (!iso) return "-";
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return iso;
+    try {
+      return d.toLocaleString("ko-KR", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+    } catch (e) { return d.toLocaleString("ko-KR"); }
+  }
+  function fetchJson(name) {
+    return fetch(name + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error(name + " 응답 " + r.status);
+      return r.json();
+    });
+  }
+
+  function hasDropHistory(p) {
+    if (p.drop_count && p.drop_count > 0) return true;
+    if (p.last_drop) return true;
+    var h = p.history || [];
+    for (var i = 1; i < h.length; i++) {
+      if (h[i].price != null && h[i - 1].price != null && h[i].price < h[i - 1].price) return true;
+    }
+    return false;
+  }
+  function dropInfo(p) {
+    // 현재가가 직전 가격보다 낮으면 그 인하를, 아니면 마지막 인하 기록을 보여준다.
+    if (p.price != null && p.prev_price != null && p.price < p.prev_price) {
+      return { from: p.prev_price, pct: Math.round((p.prev_price - p.price) * 1000 / p.prev_price) / 10, current: true };
+    }
+    if (p.last_drop) return { from: p.last_drop.from, pct: p.last_drop.percent, current: false, to: p.last_drop.to, date: p.last_drop.date };
+    return null;
+  }
+  function matchesInterest(p, label) {
+    if (!label) return true;
+    var def = null;
+    for (var i = 0; i < INTERESTS.length; i++) if (INTERESTS[i].label === label) def = INTERESTS[i];
+    if (!def) return true;
+    var name = " " + String(p.name || "").toLowerCase() + " ";
+    for (var j = 0; j < def.words.length; j++) {
+      if (name.indexOf(def.words[j].toLowerCase()) !== -1) return true;
+    }
+    return false;
+  }
+
+  function filtered() {
+    var q = state.q.trim().toLowerCase();
+    var list = state.products.filter(function (p) {
+      if (state.store && p.store !== state.store) return false;
+      if (q && String(p.name || "").toLowerCase().indexOf(q) === -1 && String(p.store || "").toLowerCase().indexOf(q) === -1) return false;
+      if (!matchesInterest(p, state.interest)) return false;
+      if (state.dropOnly && !hasDropHistory(p)) return false;
+      if (state.newOnly && !p.is_new) return false;
+      if (state.saleOnly && !(p.original_price && p.price != null && p.original_price > p.price)) return false;
+      if (state.hideSoldout && p.soldout) return false;
+      if (state.hideMissing && p.missing) return false;
+      return true;
+    });
+    var byDrop = function (p) { var d = dropInfo(p); return d ? (d.pct || 0) : -1; };
+    list.sort(function (a, b) {
+      switch (state.sort) {
+        case "drop": return byDrop(b) - byDrop(a);
+        case "priceAsc": return (a.price == null ? Infinity : a.price) - (b.price == null ? Infinity : b.price);
+        case "priceDesc": return (b.price == null ? -1 : b.price) - (a.price == null ? -1 : a.price);
+        case "new": return (b.is_new ? 1 : 0) - (a.is_new ? 1 : 0) || String(b.first_seen).localeCompare(String(a.first_seen));
+        case "name": return String(a.name).localeCompare(String(b.name), "ko");
+        default: return String(b.last_seen).localeCompare(String(a.last_seen));
+      }
+    });
+    return list;
+  }
+
+  function renderProducts() {
+    var list = filtered();
+    var box = $("products");
+    $("summary").textContent = "표시 " + list.length.toLocaleString("ko-KR") + "개 / 전체 " + state.products.length.toLocaleString("ko-KR") + "개";
+    if (!list.length) {
+      box.innerHTML = '<div class="empty" style="grid-column:1/-1">조건에 맞는 상품이 없습니다.</div>';
+      return;
+    }
+    var html = list.slice(0, 1500).map(function (p) {
+      var d = dropInfo(p);
+      var badges = "";
+      if (d) badges += '<span class="badge drop">▼ ' + (d.pct != null ? d.pct + "%" : "인하") + (d.current ? "" : " 이력") + "</span>";
+      if (p.is_new) badges += '<span class="badge new">NEW</span>';
+      if (p.original_price && p.price != null && p.original_price > p.price) badges += '<span class="badge sale">할인</span>';
+      if (p.soldout) badges += '<span class="badge soldout">품절</span>';
+      var prev = "";
+      if (d) prev = '<span class="prev">' + won(d.from) + '</span><span class="pct">-' + d.pct + "%</span>";
+      else if (p.original_price && p.price != null && p.original_price > p.price) prev = '<span class="prev">' + won(p.original_price) + "</span>";
+      var img = p.image ? '<img loading="lazy" referrerpolicy="no-referrer" src="' + esc(p.image) + '" alt="" onerror="this.parentNode.textContent=\'이미지 없음\'">' : "이미지 없음";
+      var link = p.url ? esc(p.url) : "#";
+      return '<article class="card">' +
+        '<a class="thumb" href="' + link + '" target="_blank" rel="noopener noreferrer">' + img + "</a>" +
+        '<div class="body">' +
+        (badges ? '<div class="badges">' + badges + "</div>" : "") +
+        '<div class="store">' + esc(p.store) + "</div>" +
+        '<div class="name"><a href="' + link + '" target="_blank" rel="noopener noreferrer">' + esc(p.name) + "</a></div>" +
+        '<div class="price"><span class="now' + (d && d.current ? " down" : "") + '">' + won(p.price) + "</span>" + prev + "</div>" +
+        '<div class="sub">최근 확인 ' + esc(fmtTime(p.last_seen)) + (p.missing ? " · 목록에서 사라짐" : "") + "</div>" +
+        "</div></article>";
+    }).join("");
+    if (list.length > 1500) html += '<div class="empty" style="grid-column:1/-1">1,500개까지만 표시합니다. 검색이나 필터로 좁혀 주세요.</div>';
+    box.innerHTML = html;
+  }
+
+  function renderStatus() {
+    var rows = '<tr><th>스토어</th><th>상태</th><th>상품 수</th><th>확인 시각</th><th>내용</th></tr>';
+    state.stores.forEach(function (s) {
+      var st = state.status[s.name] || {};
+      rows += "<tr><td>" + esc(s.name) + "</td><td>" + esc(STATUS_LABEL[st.status] || st.status || "-") + "</td><td>" +
+        (st.count != null ? st.count : "-") + "</td><td>" + esc(fmtTime(st.checked_at)) + "</td><td>" + esc(st.detail || "") + "</td></tr>";
+    });
+    $("statusTable").innerHTML = rows;
+  }
+
+  function renderQueue() {
+    var cards = [];
+    state.stores.forEach(function (s) {
+      var st = state.status[s.name] || {};
+      var status = st.status || (s.enabled ? "unknown" : "disabled");
+      if (status === "ok") return;
+      var url = s.url || st.url || "";
+      cards.push('<div class="qcard ' + esc(status) + '">' +
+        '<div class="qn"><span>' + esc(s.name) + '</span><span class="qs">' + esc(STATUS_LABEL[status] || status) + "</span></div>" +
+        '<div class="qd">' + esc(st.detail || (s.enabled ? "상태 정보 없음" : "비활성 스토어 (수동 확인)")) + "</div>" +
+        (url ? '<div style="margin-top:6px"><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">사이트 열기 ↗</a></div>'
+             : '<div class="qd">등록된 URL 없음</div>') +
+        "</div>");
+    });
+    $("manualQueue").innerHTML = cards.length ? cards.join("") : '<div class="empty">수동 확인이 필요한 스토어가 없습니다.</div>';
+  }
+
+  function renderChips() {
+    var box = $("interestChips");
+    var html = '<button class="chip' + (state.interest === "" ? " on" : "") + '" type="button" data-interest="">전체</button>';
+    INTERESTS.forEach(function (it) {
+      html += '<button class="chip' + (state.interest === it.label ? " on" : "") + '" type="button" data-interest="' + esc(it.label) + '">' + esc(it.label) + "</button>";
+    });
+    box.innerHTML = html;
+  }
+
+  function renderStoreOptions() {
+    var sel = $("storeFilter");
+    var names = [];
+    state.stores.forEach(function (s) { if (s.enabled && names.indexOf(s.name) === -1) names.push(s.name); });
+    state.products.forEach(function (p) { if (names.indexOf(p.store) === -1) names.push(p.store); });
+    sel.innerHTML = '<option value="">전체 스토어</option>' + names.map(function (n) {
+      return '<option value="' + esc(n) + '">' + esc(n) + "</option>";
+    }).join("");
+  }
+
+  function renderHeader() {
+    var t = state.statusUpdated || state.pricesUpdated;
+    $("lastChecked").textContent = "마지막 확인: " + fmtTime(t) + " (KST)";
+    var ok = 0, total = 0;
+    state.stores.forEach(function (s) {
+      if (!s.enabled) return;
+      total++;
+      if ((state.status[s.name] || {}).status === "ok") ok++;
+    });
+    var drops = state.products.filter(hasDropHistory).length;
+    var news = state.products.filter(function (p) { return p.is_new; }).length;
+    $("counts").textContent = "수집 정상 " + ok + "/" + total + "곳 · 상품 " + state.products.length.toLocaleString("ko-KR") + "개 · 인하 이력 " + drops + "개 · 신상품 " + news + "개";
+  }
+
+  function renderAll() {
+    renderHeader();
+    renderChips();
+    renderProducts();
+    renderStatus();
+    renderQueue();
+    $("dropOnly").classList.toggle("on", state.dropOnly);
+    $("newOnly").classList.toggle("on", state.newOnly);
+    $("saleOnly").classList.toggle("on", state.saleOnly);
+  }
+
+  function bind() {
+    $("search").addEventListener("input", function (e) { state.q = e.target.value; renderProducts(); });
+    $("storeFilter").addEventListener("change", function (e) { state.store = e.target.value; renderProducts(); });
+    $("sort").addEventListener("change", function (e) { state.sort = e.target.value; renderProducts(); });
+    $("interestChips").addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-interest]");
+      if (!b) return;
+      state.interest = b.getAttribute("data-interest");
+      renderChips();
+      renderProducts();
+    });
+    $("dropOnly").addEventListener("click", function () { state.dropOnly = !state.dropOnly; renderAll(); });
+    $("newOnly").addEventListener("click", function () { state.newOnly = !state.newOnly; renderAll(); });
+    $("saleOnly").addEventListener("click", function () { state.saleOnly = !state.saleOnly; renderAll(); });
+    $("hideSoldout").addEventListener("change", function (e) { state.hideSoldout = e.target.checked; renderProducts(); });
+    $("hideMissing").addEventListener("change", function (e) { state.hideMissing = e.target.checked; renderProducts(); });
+    $("resetBtn").addEventListener("click", function () {
+      state.q = ""; state.store = ""; state.interest = ""; state.dropOnly = false; state.newOnly = false; state.saleOnly = false;
+      state.hideSoldout = false; state.hideMissing = true; state.sort = "recent";
+      $("search").value = ""; $("storeFilter").value = ""; $("sort").value = "recent";
+      $("hideSoldout").checked = false; $("hideMissing").checked = true;
+      renderAll();
+    });
+  }
+
+  function load() {
+    Promise.all([
+      fetchJson("prices.json"),
+      fetchJson("crawl_status.json").catch(function (e) { return { __error: e.message }; }),
+      fetchJson("stores.json").catch(function (e) { return { __error: e.message }; })
+    ]).then(function (res) {
+      var prices = res[0] || {};
+      var status = res[1] || {};
+      var stores = res[2] || [];
+      var problems = [];
+      if (status.__error) { problems.push(status.__error); status = {}; }
+      if (stores.__error) { problems.push(stores.__error); stores = []; }
+      var prods = prices.products || {};
+      state.products = Object.keys(prods).map(function (k) { return prods[k]; });
+      state.pricesUpdated = prices.updated_at || "";
+      state.status = status.stores || {};
+      state.statusUpdated = status.updated_at || "";
+      state.stores = Array.isArray(stores) ? stores : [];
+      if (!state.stores.length) {
+        var seen = {};
+        state.products.forEach(function (p) { if (!seen[p.store]) { seen[p.store] = true; state.stores.push({ name: p.store, url: "", enabled: true }); } });
+      }
+      if (problems.length) {
+        $("loadError").style.display = "block";
+        $("loadError").textContent = "일부 파일을 불러오지 못했습니다: " + problems.join(", ");
+      }
+      renderStoreOptions();
+      renderAll();
+    }).catch(function (e) {
+      $("loadError").style.display = "block";
+      $("loadError").textContent = "데이터를 불러오지 못했습니다: " + e.message + " (prices.json이 같은 폴더에 있는지, 웹 서버로 열었는지 확인하세요)";
+      $("lastChecked").textContent = "마지막 확인: -";
+    });
+  }
+
+  bind();
+  load();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+name: 수족관 쇼핑몰 모니터링
+
+on:
+  schedule:
+    # UTC 00:30 = 한국 시간 09:30
+    - cron: "30 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: aqua-monitor
+  cancel-in-progress: false
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: 저장소 체크아웃
+        uses: actions/checkout@v4
+
+      - name: Python 설치
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 패키지 설치
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests beautifulsoup4 lxml
+
+      - name: 수집 실행
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
+          SEND_ERROR_EMAIL: ${{ vars.SEND_ERROR_EMAIL || 'false' }}
+          TZ: Asia/Seoul
+        run: python crawler.py
+
+      - name: 결과 커밋 및 푸시
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add prices.json crawl_status.json
+          if git diff --cached --quiet; then
+            echo "변경 사항 없음: 커밋하지 않습니다."
+          else
+            git commit -m "수족관 모니터링 결과 갱신 $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M KST')"
+            for i in 1 2 3; do
+              if git push; then
+                echo "푸시 완료"
+                break
+              fi
+              echo "푸시 실패, 원격 변경 반영 후 재시도 ($i/3)"
+              git pull --rebase origin "${GITHUB_REF_NAME}"
+              sleep 5
+            done
+          fi
